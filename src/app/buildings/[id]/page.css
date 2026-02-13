@@ -1,0 +1,175 @@
+.buildings-container {
+  padding: 24px;
+  font-family: sans-serif;
+}
+
+.buildings-title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 24px;
+}
+
+.buildings-grid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .buildings-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.building-card {
+  background-color: #531515;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.building-card:hover {
+  outline: 2px solid #facc15; /* yellow-400 */
+}
+
+.building-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.building-subtitle {
+  color: rgb(250, 248, 248);
+}
+
+.back-button {
+  margin-bottom: 16px;
+  color: #2563eb; /* blue-600 */
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .rooms-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.room-card {
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  color: #181717;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.room-card.green {
+  background-color: #16a34a; /* green-600 */
+}
+
+.room-card.green:hover {
+  background-color: #15803d; /* green-700 */
+}
+
+.room-card.red {
+  background-color: #dc2626; /* red-600 */
+  cursor: not-allowed;
+}
+
+.room-title {
+  font-weight: 600;
+  color: #020c22;
+}
+
+.room-status {
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.room-details {
+  margin-top: 32px;
+  background-color: brown;
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.room-details-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 16px;
+}
+
+.detail-item {
+  border: 1px solid #250101;
+  padding: 12px;
+  border-radius: 6px;
+}
+
+.detail-label {
+  color: #020c22;
+}
+
+.detail-value {
+  font-weight: 600;
+}
+/* Dropdown animation */
+.room-info {
+  background-color: red;
+  color: #000000;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px #e5e7eb;
+  animation: slideDown 0.25s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.room-info-row {
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.room-info-label {
+  color: #6b7280;
+}
+
+.room-info-close {
+  text-align: right;
+}
+
+.room-info-close button {
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  color: #dc2626;
+}
+
+/* Expired room */
+.room-card.expired {
+  background-color: #6b7280; /* grey */
+  cursor: not-allowed;
+}
+
+.room-card.expired .room-status {
+  font-weight: bold;
+}
