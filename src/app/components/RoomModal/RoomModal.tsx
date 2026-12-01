@@ -1,76 +1,113 @@
 import { useState } from "react";
+import { activateRoom } from "@/libs/api";
 import { Room } from "@/libs/data";
-import "../../page.css";
+import "./RoomModal.css";
 
-type Props = {
+interface RoomModalProps {
   room: Room;
+  buildingId: string;
   onClose: () => void;
-  onActivate: (room: Room) => void;
-};
+  onSuccess: (updatedRoom: Room) => void;
+}
 
-export default function RoomModal({ room, onClose, onActivate }: Props) {
-  const [roomNumber, setRoomNumber] = useState(room.room_number);
-  const [amount, setAmount] = useState("");
+export default function RoomModal({
+  room,
+  buildingId,
+  onClose,
+  onSuccess,
+}: RoomModalProps) {
+  const [amount, setAmount] = useState<number>(5000);
+  const [loading, setLoading] = useState(false);
+  const isActive = room.is_active;
 
-  const handleActivate = () => {
-    const hours = Math.floor(Number(amount) / 500); // ₦500 per hour
-    if (hours <= 0) {
-      alert("Amount too low for at least 1 hour");
-      return;
+  async function handleActivate() {
+    try {
+      setLoading(true);
+      const updatedRoom = await activateRoom(
+        buildingId,
+        room.room_number,
+        amount
+      );
+      onSuccess(updatedRoom);
+    } catch (err) {
+      console.error("Failed to activate room:", err);
+    } finally {
+      setLoading(false);
     }
-
-    const startTime = new Date();
-    const endTime = new Date();
-    endTime.setHours(endTime.getHours() + hours);
-
-    onActivate({
-      ...room,
-      room_number: roomNumber,
-      is_active: true,
-      client_id: `client-${Date.now()}`,
-      plug_id: `plug-${Date.now()}`,
-      start_time: startTime.toISOString(),
-      end_time: endTime.toISOString(),
-    });
-  };
+  }
 
   return (
     <div className="modal-overlay">
       <div className="modal">
-        <h3>Room {room.room_number}</h3>
+        <div className="modal-header">
+          <div>
+            <h3>Room {room.room_number}</h3>
+            <span className={`modal-status-badge ${isActive ? 'active' : 'inactive'}`}>
+              {isActive ? '⚡ Powered & Active' : '🔌 Standby / Inactive'}
+            </span>
+          </div>
+          <button className="modal-x-btn" onClick={onClose}>×</button>
+        </div>
 
-        {room.is_active ? (
-          <>
-            <p><strong>Client ID:</strong> {room.client_id}</p>
-            <p><strong>Plug ID:</strong> {room.plug_id}</p>
-            <p><strong>Status:</strong> Active</p>
-            <p><strong>Start:</strong> {room.start_time}</p>
-            <p><strong>End:</strong> {room.end_time}</p>
-          </>
+        {isActive ? (
+          <div className="modal-details-box">
+            <div className="detail-row">
+              <span className="detail-label">Client ID</span>
+              <span className="detail-val">{room.client_id || "N/A"}</span>
+            </div>
+            <div className="detail-row">
+              <span className="detail-label">Assigned Plug</span>
+              <span className="detail-val">{room.plug_id || "N/A"}</span>
+            </div>
+            <div className="detail-row">
+              <span className="detail-label">Expires At</span>
+              <span className="detail-val text-emerald">
+                {room.end_time ? new Date(room.end_time).toLocaleString() : "N/A"}
+              </span>
+            </div>
+          </div>
         ) : (
-          <>
-            <input
-              type="text"
-              placeholder="Room Number"
-              value={roomNumber}
-              onChange={(e) => setRoomNumber(e.target.value)}
-            />
+          <div className="modal-form">
+            <label>Top Up Amount (₦)</label>
             <input
               type="number"
-              placeholder="Amount Paid (₦500 per hour)"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              placeholder="e.g. 5000"
+              value={amount || ""}
+              onChange={(e) => setAmount(Number(e.target.value))}
             />
-            <button className="activate-btn" onClick={handleActivate}>
-              Activate Plug
-            </button>
-          </>
+            <div className="preset-amounts">
+              {[1000, 3000, 5000, 10000].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  className={`preset-btn ${amount === preset ? 'selected' : ''}`}
+                  onClick={() => setAmount(preset)}
+                >
+                  ₦{preset.toLocaleString()}
+                </button>
+              ))}
+            </div>
+          </div>
         )}
 
-        <button className="close-btn" onClick={onClose}>
-          Close
-        </button>
+        <div className="modal-actions">
+          {!isActive && (
+            <button 
+              className="activate-btn" 
+              onClick={handleActivate}
+              disabled={loading}
+            >
+              {loading ? "Activating Power..." : "⚡ Activate Power Supply"}
+            </button>
+          )}
+          <button className="close-btn" onClick={onClose}>
+            Close Window
+          </button>
+        </div>
       </div>
     </div>
   );
 }
+
+
+
